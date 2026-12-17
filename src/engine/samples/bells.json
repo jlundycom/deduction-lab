@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "Bells at dusk",
+  "problem": {
+    "rules": "One, two or three bells rang in the valley at dusk. All three entries in the watch log are true. The weather entry is missing.",
+    "clues": [
+      "More than one bell rang.",
+      "If all three rang, it must have been raining.",
+      "If it was raining, fewer than three bells rang."
+    ],
+    "question": "How many bells rang at dusk?"
+  },
+  "test": { "expected": 2 },
+  "variables": [
+    {
+      "id": "bells",
+      "domain": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "rain",
+      "domain": [
+        true,
+        false
+      ]
+    }
+  ],
+  "statements": [],
+  "constraints": [
+    {
+      "op": "not",
+      "arg": {
+        "op": "eq",
+        "left": {
+          "variable": "bells"
+        },
+        "right": 1
+      }
+    },
+    {
+      "op": "implies",
+      "left": {
+        "op": "eq",
+        "left": {
+          "variable": "bells"
+        },
+        "right": 3
+      },
+      "right": {
+        "op": "eq",
+        "left": { "variable": "rain" },
+        "right": true
+      }
+    },
+    {
+      "op": "implies",
+      "left": { "op": "eq", "left": { "variable": "rain" }, "right": true },
+      "right": {
+        "op": "not",
+        "arg": { "op": "eq", "left": { "variable": "bells" }, "right": 3 }
+      }
+    }
+  ],
+  "objective": "bells"
+}

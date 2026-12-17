@@ -1,32 +1,61 @@
-# React + TypeScript + Vite
+# Deduction Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Deduction Lab is a local playground for writing and solving small logic puzzles.
+The React interface lets you try a deduction. A standalone TypeScript engine
+checks every possible assignment against the puzzle rules.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 24 and npm. From the repository root, run
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the local URL printed by Vite. Stop the server with Ctrl+C.
+
+## Try a puzzle
+
+Choose a puzzle from the menu. Tap a clue to cycle through **True**, **False**
+and **?**. These marks are private scratch work and have no effect on the
+solver. Choose an answer and select **Check answer**. Resetting or changing
+puzzles clears the current attempt.
+
+| Puzzle | What to explore |
+| --- | --- |
+| [The missing compass](src/engine/samples/lockers.json) | One plaque refers to another. Exactly one plaque tells the truth. |
+| [Bells at dusk](src/engine/samples/bells.json) | Can you work out the bell count without knowing the weather? |
+| [Harbor lights](src/engine/samples/lantern.json) | Combine an either-or statement with a report about fog. |
+
+Open **Engine diagnostics** and select **Run test** to compare the solver's
+answer with the expected answer stored in the sample. **Show solutions**
+reveals every valid assignment. **View puzzle JSON** includes the answer key.
+
+Try running diagnostics on *Bells at dusk*. The test passes with two valid
+assignments because both agree on the bell count. A unique answer only
+requires agreement on the objective variable.
+
+## Change a puzzle
+
+1. Copy a [sample JSON file](src/engine/samples) and give it a new title.
+2. Write the rules, clues and question in `problem`. Encode the logic separately
+   in `variables`, `statements` and `constraints`. The engine does not interpret prose.
+3. Set `objective` to a variable ID and `test.expected` to a value in its domain.
+4. Import the file in [App.tsx](src/App.tsx) and add it to `samples`.
+   Add a test in [solver.test.ts](src/engine/solver.test.ts) and run the checks below.
+
+The [engine guide](src/engine/README.md) covers the version 1 JSON format,
+operators, reference validation and solver API. The engine has no React or DOM
+dependency. Keep domains small because the solver tries every combination.
+Cyclic statement references are rejected.
+
+## Development checks
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the engine tests and initial React rendering check |
+| `npm run lint` | Run Oxlint |
+| `npx tsc -p tsconfig.engine.json` | Type-check the engine without browser or Node globals |
+| `npm run build` | Type-check the project and build the app into `dist/` |
+| `npm run preview` | Serve the latest build locally |

@@ -1,122 +1,89 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { runTest, type Value } from './engine'
+import compass from './engine/samples/lockers.json'
+import bells from './engine/samples/bells.json'
+import lantern from './engine/samples/lantern.json'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const samples = [compass, bells, lantern]
+type Sample = typeof samples[number]
+const marks = ['?', 'True', 'False']
+const label = (v: Value) => typeof v === 'boolean' ? (v ? 'Yes' : 'No')
+  : String(v).replace(/^./, c => c.toUpperCase())
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
+  const [annotations, setAnnotations] = useState<number[]>([])
+  const [choice, setChoice] = useState<Value>()
+  const [checked, setChecked] = useState(false)
+  const [report, setReport] = useState<ReturnType<typeof runTest>>()
+  const { rules, clues, question } = puzzle.problem
+  const options: Value[] = puzzle.variables.find(v => v.id === puzzle.objective)!.domain
+  const correct = checked && report?.status === 'unique' && report.answers[0] === choice
+
+  function reset() {
+    setAnnotations([])
+    setChoice(undefined)
+    setChecked(false)
+    setReport(undefined)
+  }
+
+  return <>
+    <section className="scene">
+      <div><small>Field puzzle &nbsp; / &nbsp; 0{index + 1}</small>
+        <h1>{puzzle.title}</h1><p>{rules}</p>
+      </div>
+      <img src="/landscape.svg" alt="" />
+    </section>
+    <div className="board">
+      <section>
+        <h2>Clues</h2>
+        <p className="hint">Tap a clue to mark it true, false or unknown.</p>
+        {clues.map((clue, i) => {
+          const mark = annotations[i] ?? 0
+          return <button key={i} className={'clue mark' + mark}
+            onClick={() => setAnnotations(clues.map((_, j) =>
+              i === j ? (mark + 1) % marks.length : annotations[j] ?? 0))}>
+            <b>{String.fromCharCode(65 + i)}</b>
+            <span>{clue}</span><strong>{marks[mark]}</strong>
+          </button>
+        })}
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+      <section className="answer">
+        <small>Your deduction</small>
+        <h2>{question}</h2>
+        <div className="choices">{options.map(v =>
+          <button key={JSON.stringify(v)} aria-pressed={choice === v}
+            onClick={() => { setChoice(v); setChecked(false) }}>{label(v)}</button>
+        )}</div>
+        <button className="primary" disabled={choice === undefined}
+          onClick={() => { setReport(runTest(puzzle)); setChecked(true) }}>Check answer</button>
+        <div role="status">{checked && (correct ? 'Correct! Your answer fits the rules.' : 'That answer conflicts with the rules. Try again.')}</div>
+        <button className="reset" onClick={reset}>↺ Reset puzzle</button>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    </div>
+    <details className="tools">
+      <summary>Engine diagnostics</summary>
+      <button onClick={() => setReport(runTest(puzzle))}>Run test</button>
+      {report && <div role="status">
+        <p>Test {report.passed ? 'passed' : 'failed'} · {report.status} answer · {report.assignmentCount} complete assignment(s)</p>
+        <details><summary>Show solutions</summary>
+          <pre>{JSON.stringify(report.assignments.map(a => Object.fromEntries(a)), null, 2)}</pre>
+          Expected answer — {label(puzzle.test.expected)}
+        </details>
+      </div>}
+      <details><summary>View puzzle JSON</summary><pre>{JSON.stringify(puzzle, null, 2)}</pre></details>
+    </details>
+  </>
 }
 
-export default App
+export default function App() {
+  const [index, setIndex] = useState(0)
+  return <main>
+    <header><div className="brand"><span>✦</span> Deduction Lab</div>
+      <select aria-label="Select puzzle" value={index} onChange={e => setIndex(Number(e.target.value))}>
+        {samples.map((p, i) => <option key={i} value={i}>0{i+1} · {p.title}</option>)}
+      </select>
+    </header>
+    <Session key={index} index={index} puzzle={samples[index]} />
+  </main>
+}

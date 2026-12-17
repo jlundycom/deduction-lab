@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "title": "The missing compass",
+  "problem": {
+    "rules": "A ranger left a compass in one of three lockers at the trailhead. Exactly one of the three plaques tells the truth.",
+    "clues": [
+      "Brass — The compass is in Pine.",
+      "Silver — The compass isn’t in Ash.",
+      "Tin — The brass plaque tells the truth."
+    ],
+    "question": "Which locker holds the compass?"
+  },
+  "test": { "expected": "elm" },
+  "variables": [
+    {
+      "id": "locker",
+      "domain": [
+        "pine",
+        "ash",
+        "elm"
+      ]
+    }
+  ],
+  "statements": [
+    {
+      "id": "brass",
+      "expression": {
+        "op": "eq",
+        "left": {
+          "variable": "locker"
+        },
+        "right": "pine"
+      }
+    },
+    {
+      "id": "silver",
+      "expression": {
+        "op": "not",
+        "arg": {
+          "op": "eq",
+          "left": {
+            "variable": "locker"
+          },
+          "right": "ash"
+        }
+      }
+    },
+    {
+      "id": "tin",
+      "expression": {
+        "op": "ref",
+        "statement": "brass"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "op": "exactly",
+      "count": 1,
+      "args": [
+        {
+          "op": "ref",
+          "statement": "brass"
+        },
+        {
+          "op": "ref",
+          "statement": "silver"
+        },
+        {
+          "op": "ref",
+          "statement": "tin"
+        }
+      ]
+    }
+  ],
+  "objective": "locker"
+}

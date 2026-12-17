@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "Harbor lights",
+  "problem": {
+    "rules": "The keeper has sent two reliable reports from the harbor. Use them to work out the state of the lantern.",
+    "clues": [
+      "Either the lantern is lit or the harbor is foggy, but not both.",
+      "There is no fog in the harbor."
+    ],
+    "question": "Is the harbor lantern lit?"
+  },
+  "test": { "expected": true },
+  "variables": [
+    {
+      "id": "lit",
+      "domain": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "fog",
+      "domain": [
+        false,
+        true
+      ]
+    }
+  ],
+  "statements": [],
+  "constraints": [
+    {
+      "op": "xor",
+      "left": {
+        "op": "eq",
+        "left": {
+          "variable": "lit"
+        },
+        "right": true
+      },
+      "right": {
+        "op": "eq",
+        "left": {
+          "variable": "fog"
+        },
+        "right": true
+      }
+    },
+    {
+      "op": "eq",
+      "left": {
+        "variable": "fog"
+      },
+      "right": false
+    }
+  ],
+  "objective": "lit"
+}
