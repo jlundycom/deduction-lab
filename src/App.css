@@ -41,3 +41,15 @@ pre { overflow:auto; background:white; padding:16px }
 .sequence span { flex:1; text-align:left; font-weight:500 }
 .sequence button { padding:0; width:40px; height:42px; background:#e6efeb; font-size:21px }
 .sequence button:disabled { opacity:.35; cursor:default }
+a { color:#176453; font-weight:600; text-underline-offset:4px }
+header a { margin-left:auto }
+.guide { max-width:760px; margin:auto; background:#fffefa; padding:clamp(14px,4vw,40px); border-radius:20px }
+.guide h2 { margin:1.2em 0 .5em }
+.guide p { margin-bottom:1em }
+.guide dt,.guide caption { font-weight:bold; margin-top:1em }
+.guide dd { margin:4px 0 }
+.guide table { width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:10px; font-size:clamp(12px,3vw,16px) }
+.guide caption { padding-bottom:8px }
+.guide th { background:#153e3d; color:white }
+.guide td,.guide th { text-align:center; padding:8px 0 }
+.guide tbody tr:nth-child(odd) { background:#e6efeb }
