@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "The signal station",
+  "problem": {
+    "rules": "At sunrise, the lookout performs four tasks, one at a time. Each task happens exactly once. Reconstruct the morning routine from the log.",
+    "clues": [
+      "The lookout rings the bell immediately after raising the flag.",
+      "The lookout lights the beacon before sending the radio call.",
+      "The radio call goes out before the bell rings."
+    ],
+    "question": "What happens first to last?"
+  },
+  "variables": [
+    { "id": "Raise the flag", "domain": [1, 2, 3, 4] },
+    { "id": "Light the beacon", "domain": [1, 2, 3, 4] },
+    { "id": "Ring the bell", "domain": [1, 2, 3, 4] },
+    { "id": "Send the radio call", "domain": [1, 2, 3, 4] }
+  ],
+  "objective": { "order": ["Raise the flag", "Light the beacon", "Ring the bell", "Send the radio call"] },
+  "statements": [],
+  "constraints": [
+    { "op": "immediatelyBefore", "first": "Raise the flag", "second": "Ring the bell" },
+    { "op": "before", "first": "Light the beacon", "second": "Send the radio call" },
+    { "op": "before", "first": "Send the radio call", "second": "Ring the bell" }
+  ],
+  "test": { "expected": ["Light the beacon", "Send the radio call", "Raise the flag", "Ring the bell"] }
+}

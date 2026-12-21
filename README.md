@@ -27,6 +27,7 @@ puzzles clears the current attempt.
 | [The missing compass](src/engine/samples/lockers.json) | One plaque refers to another. Exactly one plaque tells the truth. |
 | [Bells at dusk](src/engine/samples/bells.json) | Can you work out the bell count without knowing the weather? |
 | [Harbor lights](src/engine/samples/lantern.json) | Combine an either-or statement with a report about fog. |
+| [The signal station](src/engine/samples/signals.json) | Use the arrows to arrange four tasks, then select **Check order**. |
 
 Open **Engine diagnostics** and select **Run test** to compare the solver's
 answer with the expected answer stored in the sample. **Show solutions**
@@ -41,7 +42,8 @@ requires agreement on the objective variable.
 1. Copy a [sample JSON file](src/engine/samples) and give it a new title.
 2. Write the rules, clues and question in `problem`. Encode the logic separately
    in `variables`, `statements` and `constraints`. The engine does not interpret prose.
-3. Set `objective` to a variable ID and `test.expected` to a value in its domain.
+3. For a single answer, set `objective` to a variable ID and `test.expected` to a value in its domain.
+   For a sequence, follow the [ordering guide](src/engine/README.md#ordering-puzzles).
 4. Import the file in [App.tsx](src/App.tsx) and add it to `samples`.
    Add a test in [solver.test.ts](src/engine/solver.test.ts) and run the checks below.
 

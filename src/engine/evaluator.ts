@@ -16,6 +16,12 @@ export function createEvaluator(
   }
   function evaluate(expr: Expression): boolean {
     switch (expr.op) {
+      case 'before': case 'immediatelyBefore': {
+        const first = assignment.get(expr.first)
+        const second = assignment.get(expr.second)
+        if (typeof first !== 'number' || typeof second !== 'number') throw new Error('Missing position')
+        return expr.op === 'before' ? first < second : first + 1 === second
+      }
       case 'eq': return resolve(expr.left) === resolve(expr.right)
       case 'not': return !evaluate(expr.arg)
       case 'and': return expr.args.every(evaluate)

@@ -7,6 +7,7 @@ const term = z.union([value, z.strictObject({ variable: id })])
 type Term = z.infer<typeof term>
 
 export type Expression =
+  | { op: 'before' | 'immediatelyBefore'; first: string; second: string }
   | { op: 'eq'; left: Term; right: Term }
   | { op: 'not'; arg: Expression }
   | { op: 'and' | 'or'; args: Expression[] }
@@ -16,6 +17,7 @@ export type Expression =
 
 export const expressionSchema: z.ZodType<Expression> = z.lazy(() =>
   z.discriminatedUnion('op', [
+    z.strictObject({ op: z.enum(['before', 'immediatelyBefore']), first: id, second: id }),
     z.strictObject({ op: z.literal('eq'), left: term, right: term }),
     z.strictObject({ op: z.literal('not'), arg: expressionSchema }),
     z.strictObject({ op: z.enum(['and', 'or']), args: z.array(expressionSchema).min(1) }),
@@ -41,11 +43,11 @@ export const puzzleSchema = z.strictObject({
     clues: z.array(z.string().trim().min(1)).min(1),
     question: z.string().trim().min(1),
   }).optional(),
-  test: z.strictObject({ expected: value }).optional(),
+  test: z.strictObject({ expected: z.union([value, z.array(id)]) }).optional(),
   variables: z.array(z.strictObject({ id, domain })).min(1),
   statements: z.array(z.strictObject({ id, expression: expressionSchema })),
   constraints: z.array(expressionSchema),
-  objective: id,
+  objective: z.union([id, z.strictObject({ order: z.array(id).min(2) })]),
 }).superRefine((puzzle, ctx) => {
   function report(message: string) {
     ctx.addIssue({ code: 'custom', message })
@@ -54,10 +56,28 @@ export const puzzleSchema = z.strictObject({
   const statements = new Map(puzzle.statements.map(s => [s.id, s.expression]))
   if (variables.size !== puzzle.variables.length) report('Duplicate variable ID')
   if (statements.size !== puzzle.statements.length) report('Duplicate statement ID')
-  if (!variables.has(puzzle.objective)) report('Unknown objective ' + puzzle.objective)
-  const objective = puzzle.variables.find(v => v.id === puzzle.objective)
-  if (objective && puzzle.test && !objective.domain.includes(puzzle.test.expected)) {
-    report('Expected answer outside objective domain')
+  const { objective, test } = puzzle
+  const expected = test?.expected
+  const steps = new Set(typeof objective === 'string' ? [] : objective.order)
+  if (typeof objective === 'string') {
+    const target = puzzle.variables.find(v => v.id === objective)
+    if (!target) report('Unknown objective ' + objective)
+    else if (expected !== undefined && (Array.isArray(expected) || !target.domain.includes(expected))) {
+      report('Expected answer outside objective domain')
+    }
+  } else {
+    if (steps.size !== objective.order.length) report('Duplicate order step')
+    for (const step of steps) {
+      const positions = puzzle.variables.find(v => v.id === step)?.domain
+      if (!positions) report('Unknown order step ' + step)
+      else if (positions.some(n => typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > steps.size)) {
+        report('Invalid position domain for ' + step)
+      }
+    }
+    if (expected !== undefined && (!Array.isArray(expected) || expected.length !== steps.size ||
+      new Set(expected).size !== steps.size || expected.some(step => !steps.has(step)))) {
+      report('Expected order must contain each step once')
+    }
   }
 
   const active = new Set<string>()
@@ -74,6 +94,11 @@ export const puzzleSchema = z.strictObject({
   }
   function check(expr: Expression): void {
     switch (expr.op) {
+      case 'before': case 'immediatelyBefore':
+        for (const step of [expr.first, expr.second]) {
+          if (!steps.has(step)) report('Unknown order step ' + step)
+        }
+        return
       case 'ref': return visit(expr.statement)
       case 'eq':
         for (const operand of [expr.left, expr.right]) {

@@ -20,7 +20,7 @@ See [Lockers](samples/lockers.json) for named statements,
 
 A puzzle requires numeric `version` 1, a nonempty `title`, a nonempty
 `variables` array, `statements` and `constraints` arrays, and an `objective`
-naming one variable. IDs are trimmed, case-sensitive and unique within each
+naming one variable or a sequence of steps. IDs are trimmed, case-sensitive and unique within each
 namespace. Each variable has an `id` and a nonempty `domain` of distinct
 strings, finite numbers or booleans. Mixed domains are allowed.
 
@@ -42,6 +42,21 @@ list accepts every assignment.
 before evaluation. Depth-first traversal checks even unused statements and
 unreachable branches. An edge back to an active statement signals a cycle.
 Forward references and shared dependencies are allowed.
+
+## Ordering puzzles
+
+In [The signal station](samples/signals.json), each task ID doubles as its display
+label. Set `objective.order` to the starting arrangement of at least two distinct
+task IDs. Each task variable's domain lists allowed integer positions from 1 to
+the number of tasks. The solver skips occupied positions during search.
+
+- `{"op":"before","first":"A","second":"B"}` allows other tasks between A and B.
+- `{"op":"immediatelyBefore","first":"A","second":"B"}` requires B in the next position.
+
+Both operands must be tasks in the order. Each answer is an array of task IDs
+from first to last. Set `test.expected` to the full correct sequence. Variables
+outside the order can vary without changing that answer. With unrestricted
+domains the solver visits N! arrangements, so keep the task list short.
 
 ## Solving and validation
 

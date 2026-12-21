@@ -1,28 +1,39 @@
+import { moveStep } from './moveStep'
 import { useState } from 'react'
-import { runTest, type Value } from './engine'
+import { runTest, sameAnswer, type Answer, type Value } from './engine'
+import signals from './engine/samples/signals.json'
 import compass from './engine/samples/lockers.json'
 import bells from './engine/samples/bells.json'
 import lantern from './engine/samples/lantern.json'
 import './App.css'
 
-const samples = [compass, bells, lantern]
+const samples = [compass, bells, lantern, signals]
 type Sample = typeof samples[number]
 const marks = ['?', 'True', 'False']
-const label = (v: Value) => typeof v === 'boolean' ? (v ? 'Yes' : 'No')
+const label = (v: Answer) => Array.isArray(v) ? v.join(' → ')
+  : typeof v === 'boolean' ? (v ? 'Yes' : 'No')
   : String(v).replace(/^./, c => c.toUpperCase())
 
-function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
+export function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
   const [annotations, setAnnotations] = useState<number[]>([])
-  const [choice, setChoice] = useState<Value>()
+  const initial = typeof puzzle.objective === 'string' ? undefined : puzzle.objective.order
+  const [choice, setChoice] = useState<Answer | undefined>(initial)
   const [checked, setChecked] = useState(false)
   const [report, setReport] = useState<ReturnType<typeof runTest>>()
   const { rules, clues, question } = puzzle.problem
-  const options: Value[] = puzzle.variables.find(v => v.id === puzzle.objective)!.domain
-  const correct = checked && report?.status === 'unique' && report.answers[0] === choice
+  const options: Value[] = puzzle.variables.find(v => v.id === puzzle.objective)?.domain ?? []
+  const correct = checked && report?.status === 'unique' && choice !== undefined &&
+    sameAnswer(report.answers[0], choice)
+
+  function move(from: number, to: number) {
+    if (!Array.isArray(choice)) return
+    setChoice(moveStep(choice, from, to))
+    setChecked(false)
+  }
 
   function reset() {
     setAnnotations([])
-    setChoice(undefined)
+    setChoice(initial)
     setChecked(false)
     setReport(undefined)
   }
@@ -51,12 +62,24 @@ function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
       <section className="answer">
         <small>Your deduction</small>
         <h2>{question}</h2>
-        <div className="choices">{options.map(v =>
+        {Array.isArray(choice) ? <>
+          <p className="hint">Use the arrows to move each task earlier or later.</p>
+          <ol className="sequence" aria-label="Your order" aria-live="polite">
+            {choice.map((step, i) => <li key={step}>
+              <b>{i + 1}</b><span>{step}</span>
+              <button aria-label={`Move ${step} up`} disabled={i === 0}
+                onClick={() => move(i, i - 1)}>↑</button>
+              <button aria-label={`Move ${step} down`} disabled={i === choice.length - 1}
+                onClick={() => move(i, i + 1)}>↓</button>
+            </li>)}
+          </ol>
+        </> : <div className="choices">{options.map(v =>
           <button key={JSON.stringify(v)} aria-pressed={choice === v}
             onClick={() => { setChoice(v); setChecked(false) }}>{label(v)}</button>
-        )}</div>
+        )}</div>}
         <button className="primary" disabled={choice === undefined}
-          onClick={() => { setReport(runTest(puzzle)); setChecked(true) }}>Check answer</button>
+          onClick={() => { setReport(runTest(puzzle)); setChecked(true) }}>
+          {initial ? 'Check order' : 'Check answer'}</button>
         <div role="status">{checked && (correct ? 'Correct! Your answer fits the rules.' : 'That answer conflicts with the rules. Try again.')}</div>
         <button className="reset" onClick={reset}>↺ Reset puzzle</button>
       </section>
