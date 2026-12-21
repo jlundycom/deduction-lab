@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a change to the engine, interface or development workflow.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should a player or developer be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How should we verify the result?
+      description: Include an example, edge cases and any behavior to preserve.
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a problem with a puzzle, the interface or the engine.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the puzzle name, inputs and browser or Node version.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal puzzle JSON or error output
+      render: text

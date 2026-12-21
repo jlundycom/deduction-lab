@@ -1,0 +1,24 @@
+name: Puzzle proposal
+description: Design a playable puzzle and its verification cases.
+title: "[Puzzle] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Story, rules and clues
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Player objective and available choices or actions
+      description: Describe the variables, domains and any new mechanics.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Expected solution and tests
+      description: Explain why the answer is unique and give an invalid attempt to test.
+    validations:
+      required: true
