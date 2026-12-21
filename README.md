@@ -4,6 +4,9 @@ Deduction Lab is a local playground for writing and solving small logic puzzles.
 The React interface lets you try a deduction. A standalone TypeScript engine
 checks every possible assignment against the puzzle rules.
 
+See the [cloud development guide](docs/cloud-development.md) for environment
+setup, branch conventions, CI and the required human review before merging.
+
 ## Run locally
 
 Use Node.js 24 and npm. From the repository root, run
