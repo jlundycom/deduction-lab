@@ -9,6 +9,11 @@ setup, branch conventions, CI and the required human review before merging.
 
 ## Run locally
 
+In VS Code, open **Run and Debug**, choose **Run Deduction Lab**, and press
+**F5**. The launch configuration starts the Vite server on port 5173 and opens
+Microsoft Edge with the app. Stop debugging to close the browser session. The
+dedicated server terminal can be stopped separately with Ctrl+C.
+
 Use Node.js 24 and npm. From the repository root, run
 
 ```sh
