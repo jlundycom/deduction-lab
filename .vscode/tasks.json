@@ -5,8 +5,17 @@
       "label": "Deduction Lab: Start dev server",
       "type": "npm",
       "script": "dev",
+      "args": ["--", "--host", "localhost", "--port", "5173", "--strictPort"],
       "isBackground": true,
-      "problemMatcher": [],
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^(.*)$", "message": 1 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*VITE v.*$",
+          "endsPattern": "^.*Local:.*http://localhost:5173/.*$"
+        }
+      },
       "presentation": { "panel": "dedicated", "reveal": "always" }
     },
     {
