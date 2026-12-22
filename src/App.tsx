@@ -1,5 +1,6 @@
 import { moveStep } from './moveStep'
-import { useState } from 'react'
+import Help from './Help'
+import { useState, useEffect } from 'react'
 import { runTest, sameAnswer, type Answer, type Value } from './engine'
 import signals from './engine/samples/signals.json'
 import compass from './engine/samples/lockers.json'
@@ -101,12 +102,23 @@ export function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
 
 export default function App() {
   const [index, setIndex] = useState(0)
+  const [help, setHelp] = useState(() => typeof window !== 'undefined' && window.location.hash === '#help')
+  useEffect(() => {
+    function navigate() {
+      setHelp(window.location.hash === '#help')
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   return <main>
     <header><div className="brand"><span>✦</span> Deduction Lab</div>
-      <select aria-label="Select puzzle" value={index} onChange={e => setIndex(Number(e.target.value))}>
+      <a href={help ? "#puzzle" : "#help"}>{help ? "Back to puzzle" : "Help"}</a>
+      <select hidden={help} aria-label="Select puzzle" value={index} onChange={e => setIndex(Number(e.target.value))}>
         {samples.map((p, i) => <option key={i} value={i}>0{i+1} · {p.title}</option>)}
       </select>
     </header>
-    <Session key={index} index={index} puzzle={samples[index]} />
+    {help && <Help />}
+    <div hidden={help}><Session key={index} index={index} puzzle={samples[index]} /></div>
   </main>
 }

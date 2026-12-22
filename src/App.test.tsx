@@ -1,3 +1,4 @@
+import Help from './Help'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { moveStep } from './moveStep'
@@ -26,4 +27,15 @@ it('renders ordering controls and reaches the solution without changing the rese
   expect(sameAnswer(result, solution)).toBe(true)
   expect(sameAnswer(start, solution)).toBe(false)
   expect(moveStep(start, 0, -1)).toEqual(start)
+})
+
+it('links puzzles to a guide distinguishing inclusive and exclusive OR', () => {
+  expect(renderToStaticMarkup(<App />)).toContain('href="#help"')
+  const guide = renderToStaticMarkup(<Help />)
+  expect(guide).toContain('href="#puzzle"')
+  expect(guide).toContain('Engine diagnostics')
+  const rows = [...guide.matchAll(/<tr>(<td>.*?)<\/tr>/g)]
+  expect(rows.map(row => row[1].replace(/<[^>]+>/g, ''))).toEqual([
+    'TTFTTFT', 'TFFFTTF', 'FTTFTTT', 'FFTFFFT',
+  ])
 })
