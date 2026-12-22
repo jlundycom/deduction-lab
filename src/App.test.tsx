@@ -19,6 +19,8 @@ it('offers all four samples and starts with an unchecked puzzle', () => {
 it('renders ordering controls and reaches the solution without changing the reset order', () => {
   const html = renderToStaticMarkup(<Session puzzle={signals} index={3} />)
   expect(html).toContain('Check order')
+  expect(html).toContain('First, Early, Late and Last')
+  expect(html).toContain('<strong>?</strong>')
   expect(html).toContain('Move Raise the flag up" disabled')
   expect(html).toContain('Move Send the radio call down" disabled')
   const start = signals.objective.order

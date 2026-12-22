@@ -8,7 +8,11 @@
       "The lookout lights the beacon before sending the radio call.",
       "The radio call goes out before the bell rings."
     ],
-    "question": "What happens first to last?"
+    "question": "What happens first to last?",
+    "annotations": {
+      "instruction": "Tap each clue to cycle through your timing notes: First, Early, Late and Last. These are your guesses and do not change the rules.",
+      "tags": ["First", "Early", "Late", "Last"]
+    }
   },
   "variables": [
     { "id": "Raise the flag", "domain": [1, 2, 3, 4] },

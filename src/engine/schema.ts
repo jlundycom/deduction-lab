@@ -42,6 +42,12 @@ export const puzzleSchema = z.strictObject({
     rules: z.string().trim().min(1),
     clues: z.array(z.string().trim().min(1)).min(1),
     question: z.string().trim().min(1),
+    annotations: z.strictObject({
+      instruction: z.string().trim().min(1),
+      tags: z.array(z.string().trim().min(1)).min(1).refine(
+        tags => new Set(tags).size === tags.length, 'Duplicate annotation tag',
+      ),
+    }).optional(),
   }).optional(),
   test: z.strictObject({ expected: z.union([value, z.array(id)]) }).optional(),
   variables: z.array(z.strictObject({ id, domain })).min(1),
