@@ -35,3 +35,14 @@ it('rejects invalid position domains, references and repeated steps', () => {
     { variables: [{ id: a, domain: [0] }, ...puzzle.variables.slice(1)] },
   ]) expect(puzzleSchema.safeParse({ ...puzzle, ...patch }).success).toBe(false)
 })
+
+it('validates puzzle-defined annotation tags without affecting solutions', () => {
+  const expected = runTest(puzzle).answers
+  expect(puzzleSchema.safeParse(puzzle).success).toBe(true)
+  expect(runTest({ ...puzzle, problem: { ...puzzle.problem, annotations: {
+    instruction: 'Try a different set of tags', tags: ['Beginning', 'End'],
+  } } }).answers).toEqual(expected)
+  expect(puzzleSchema.safeParse({ ...puzzle, problem: { ...puzzle.problem, annotations: {
+    instruction: 'Mark clues', tags: ['Early', 'Early'],
+  } } }).success).toBe(false)
+})

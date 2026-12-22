@@ -78,6 +78,11 @@ there is exactly one solution.
 Keep `PlayerAnnotations` in separate caller-owned state. Notes and crossed-out
 values never change domains or constraints.
 
+The optional `problem.annotations` object defines an `instruction` and a list
+of distinct `tags` for the clue buttons. The UI always includes `?` as the
+unmarked state, followed by the configured tags. Without this object it uses
+True and False. These labels are player notes and never enter the solver.
+
 ## Future recursive statements
 
 A new format version could give each cyclic statement a Boolean variable

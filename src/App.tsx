@@ -1,7 +1,7 @@
 import { moveStep } from './moveStep'
 import Help from './Help'
 import { useState, useEffect } from 'react'
-import { runTest, sameAnswer, type Answer, type Value } from './engine'
+import { runTest, sameAnswer, type Answer, type Puzzle, type Value } from './engine'
 import signals from './engine/samples/signals.json'
 import compass from './engine/samples/lockers.json'
 import bells from './engine/samples/bells.json'
@@ -10,7 +10,7 @@ import './App.css'
 
 const samples = [compass, bells, lantern, signals]
 type Sample = typeof samples[number]
-const marks = ['?', 'True', 'False']
+const defaultMarks = ['?', 'True', 'False']
 const label = (v: Answer) => Array.isArray(v) ? v.join(' → ')
   : typeof v === 'boolean' ? (v ? 'Yes' : 'No')
   : String(v).replace(/^./, c => c.toUpperCase())
@@ -22,6 +22,10 @@ export function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
   const [checked, setChecked] = useState(false)
   const [report, setReport] = useState<ReturnType<typeof runTest>>()
   const { rules, clues, question } = puzzle.problem
+  const annotationsConfig = (puzzle.problem as NonNullable<Puzzle['problem']>).annotations
+  const marks = ['?', ...(annotationsConfig?.tags ?? defaultMarks.slice(1))]
+  const annotationInstruction = annotationsConfig?.instruction ??
+    'Tap a clue to mark it true, false or unknown.'
   const options: Value[] = puzzle.variables.find(v => v.id === puzzle.objective)?.domain ?? []
   const correct = checked && report?.status === 'unique' && choice !== undefined &&
     sameAnswer(report.answers[0], choice)
@@ -49,10 +53,10 @@ export function Session({ puzzle, index }: { puzzle: Sample; index: number }) {
     <div className="board">
       <section>
         <h2>Clues</h2>
-        <p className="hint">Tap a clue to mark it true, false or unknown.</p>
+        <p className="hint">{annotationInstruction}</p>
         {clues.map((clue, i) => {
           const mark = annotations[i] ?? 0
-          return <button key={i} className={'clue mark' + mark}
+          return <button key={i} className={'clue mark' + mark} data-mark={mark ? 'tagged' : 'unmarked'}
             onClick={() => setAnnotations(clues.map((_, j) =>
               i === j ? (mark + 1) % marks.length : annotations[j] ?? 0))}>
             <b>{String.fromCharCode(65 + i)}</b>
